@@ -75,7 +75,7 @@ const config: Config = {
     ],
   ],
 
-  plugins: ['./plugins/docs-assistant-index'],
+  plugins: ['./plugins/docs-assistant-index', './plugins/llms-docs'],
 
   customFields: {
     // Optional: URL of a serverless function that turns retrieved doc sections
