@@ -63,12 +63,29 @@ Import the repository, set **Base directory** to `refract-docs`, and deploy. `ne
 
 Import the repository and set **Root Directory** to `refract-docs`. `vercel.json` supplies the rest.
 
+## Markdown and llms.txt for AI agents
+
+`plugins/llms-txt` runs at build time and makes the docs easy for AI agents to read:
+
+- Every docs page also has a Markdown version at the same URL plus `.md`, for example `/docs/api/derive.md`. It is converted from the page's source: tabs become labeled sections, admonitions become blockquotes, and links point to other pages' `.md` URLs.
+- `/llms.txt` lists every page, grouped like the sidebars, following [llmstxt.org](https://llmstxt.org). `/llms-full.txt` contains every page in one file.
+- Each HTML page starts with a hidden pointer to `llms.txt`. It isn't visible and screen readers skip it.
+
+All of these are regenerated on every build, so new and edited pages are included automatically. To check the result, run [afdocs](https://www.npmjs.com/package/afdocs) against the deployed site:
+
+```bash
+npx afdocs check https://cae-west.github.io/Refract/ --fixes
+```
+
+GitHub Pages can't return Markdown in response to an `Accept: text/markdown` header, so afdocs's content negotiation check fails there. Agents can use the `.md` URLs instead.
+
 ## Project layout
 
 ```text
 refract-docs/
 ├── docs/                         # All documentation pages (Markdown/MDX)
 ├── plugins/docs-assistant-index/ # Build-time chatbot index
+├── plugins/llms-txt/             # llms.txt and Markdown copies for AI agents
 ├── src/
 │   ├── components/DocsAssistant/ # Chatbot UI and retrieval engine
 │   ├── css/custom.css            # Theme: colors, type, tables, admonitions

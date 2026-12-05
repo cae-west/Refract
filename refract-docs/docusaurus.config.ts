@@ -19,6 +19,10 @@ const config: Config = {
 
   future: {
     v4: true,
+    // Use the Terser HTML minifier instead of SWC. SWC drops optional closing
+    // tags such as </td>, which browsers accept but some HTML parsers used by
+    // AI-readiness checkers can't read, so tables scramble the rest of the page.
+    faster: {swcHtmlMinimizer: false},
   },
 
   url: siteUrl,
@@ -75,7 +79,7 @@ const config: Config = {
     ],
   ],
 
-  plugins: ['./plugins/docs-assistant-index'],
+  plugins: ['./plugins/docs-assistant-index', './plugins/llms-txt'],
 
   customFields: {
     // Optional: URL of a serverless function that turns retrieved doc sections
