@@ -1,0 +1,45 @@
+name: Validate documentation build
+
+# Builds and type-checks the docs site for every pull request into main, so a
+# change that breaks the build shows a red check before it's merged. Nothing is
+# deployed: deploy-docs.yml still publishes the site only after a merge.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'refract-docs/**'
+      - '.github/workflows/validate-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: refract-docs
+    steps:
+      # For pull requests this checks out the result of merging the branch into
+      # main, so the check also catches problems caused by recent changes on main.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: refract-docs/package-lock.json
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build documentation site
+        run: npm run build
+        env:
+          SITE_URL: https://cae-west.github.io
+          BASE_URL: /Refract/
+          REPO_URL: https://github.com/cae-west/Refract
